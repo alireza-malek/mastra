@@ -1,6 +1,18 @@
 'use client';
 
-import { Network, Globe, ArrowLeftFromLine, Book, Earth, GaugeIcon, Cloudy, EyeIcon, PackageIcon } from 'lucide-react';
+import {
+  Network,
+  Globe,
+  ArrowLeftFromLine,
+  Book,
+  Earth,
+  GaugeIcon,
+  Cloudy,
+  EyeIcon,
+  PackageIcon,
+  Home,
+  HomeIcon,
+} from 'lucide-react';
 import { Link, useLocation } from 'react-router';
 
 import {
@@ -16,7 +28,16 @@ import {
   SidebarRail,
   useSidebar,
 } from '@/components/ui/sidebar';
-import { AgentIcon, GithubIcon, Icon, McpServerIcon, ToolsIcon, WorkflowIcon } from '@mastra/playground-ui';
+import {
+  AgentIcon,
+  GithubIcon,
+  Icon,
+  McpServerIcon,
+  ToolsIcon,
+  WorkflowIcon,
+  MainSidebar,
+  MainNavigation,
+} from '@mastra/playground-ui';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from './tooltip';
 import clsx from 'clsx';
@@ -114,46 +135,70 @@ export const LogoWithoutText = (props: { className?: string }) => (
   </svg>
 );
 
-const links = [
+const navigation = [
   {
-    name: 'Agents',
-    url: '/agents',
-    icon: AgentIcon,
+    sectionKey: 'home',
+    sectionTitle: '',
+    links: [
+      {
+        name: 'Welcome',
+        url: '/',
+        icon: HomeIcon,
+      },
+    ],
   },
   {
-    name: 'Workflows',
-    url: '/workflows',
-    icon: WorkflowIcon,
+    sectionKey: 'main',
+    sectionTitle: '',
+    links: [
+      {
+        name: 'Agents',
+        url: '/agents',
+        icon: AgentIcon,
+      },
+      {
+        name: 'Workflows',
+        url: '/workflows',
+        icon: WorkflowIcon,
+      },
+      {
+        name: 'MCP Servers',
+        url: '/mcps',
+        icon: McpServerIcon,
+      },
+      {
+        name: 'Tools',
+        url: '/tools',
+        icon: ToolsIcon,
+      },
+      {
+        name: 'Scorers',
+        url: '/scorers',
+        icon: GaugeIcon,
+      },
+
+      {
+        name: 'Runtime Context',
+        url: '/runtime-context',
+        icon: Globe,
+      },
+      {
+        name: 'Templates',
+        url: '/templates',
+        icon: PackageIcon,
+      },
+    ],
   },
   {
-    name: 'MCP Servers',
-    url: '/mcps',
-    icon: McpServerIcon,
-  },
-  {
-    name: 'Tools',
-    url: '/tools',
-    icon: ToolsIcon,
-  },
-  {
-    name: 'Scorers',
-    url: '/scorers',
-    icon: GaugeIcon,
-  },
-  {
-    name: 'Observability',
-    url: '/observability',
-    icon: EyeIcon,
-  },
-  {
-    name: 'Runtime Context',
-    url: '/runtime-context',
-    icon: Globe,
-  },
-  {
-    name: 'Templates',
-    url: '/templates',
-    icon: PackageIcon,
+    sectionKey: 'observability',
+    sectionTitle: 'Observability',
+    links: [
+      {
+        name: 'Observability',
+        url: '/observability',
+        icon: EyeIcon,
+      },
+    ],
   },
 ];
 
@@ -164,6 +209,16 @@ declare global {
 }
 
 export function AppSidebar() {
+  return (
+    <MainSidebar>
+      <MainNavigation>
+        <code>{JSON.stringify(navigation, null, 2)}</code>
+      </MainNavigation>
+    </MainSidebar>
+  );
+}
+
+export function AppSidebarOld() {
   const { state, toggleSidebar } = useSidebar();
   const location = useLocation();
   const pathname = location.pathname;
