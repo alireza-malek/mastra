@@ -5,10 +5,10 @@ import { cn } from '@/lib/utils';
 import { PanelRightIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-type MainNavigationProps = {
+type MainSidebarBottomProps = {
   children: React.ReactNode;
   className?: string;
 };
-export function MainNavigation({ children, className }: MainNavigationProps) {
-  return <div className={cn('border border-blue-500', className)}>{children}</div>;
+export function MainSidebarBottom({ children, className }: MainSidebarBottomProps) {
+  return <div className={cn('mt-auto', className)}>{children}</div>;
 }

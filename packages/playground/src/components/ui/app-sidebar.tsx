@@ -10,8 +10,11 @@ import {
   Cloudy,
   EyeIcon,
   PackageIcon,
-  Home,
   HomeIcon,
+  GlobeIcon,
+  BookIcon,
+  EarthIcon,
+  CloudUploadIcon,
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
 
@@ -36,11 +39,13 @@ import {
   ToolsIcon,
   WorkflowIcon,
   MainSidebar,
-  MainNavigation,
+  useMainSidebar,
+  type NavSection,
 } from '@mastra/playground-ui';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from './tooltip';
 import clsx from 'clsx';
+import { Button } from './button';
 
 export const LogoWithoutText = (props: { className?: string }) => (
   <svg {...props} xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 21 21" fill="none">
@@ -135,68 +140,103 @@ export const LogoWithoutText = (props: { className?: string }) => (
   </svg>
 );
 
-const navigation = [
+const mainNavigation: NavSection[] = [
   {
-    sectionKey: 'home',
-    sectionTitle: '',
+    key: 'home',
     links: [
       {
         name: 'Welcome',
         url: '/',
-        icon: HomeIcon,
+        icon: <HomeIcon />,
       },
     ],
   },
   {
-    sectionKey: 'main',
-    sectionTitle: '',
+    key: 'main',
+    separator: true,
     links: [
       {
         name: 'Agents',
         url: '/agents',
-        icon: AgentIcon,
+        icon: <AgentIcon />,
       },
       {
         name: 'Workflows',
         url: '/workflows',
-        icon: WorkflowIcon,
+        icon: <WorkflowIcon />,
       },
       {
         name: 'MCP Servers',
         url: '/mcps',
-        icon: McpServerIcon,
+        icon: <McpServerIcon />,
       },
       {
         name: 'Tools',
         url: '/tools',
-        icon: ToolsIcon,
+        icon: <ToolsIcon />,
       },
       {
         name: 'Scorers',
         url: '/scorers',
-        icon: GaugeIcon,
+        icon: <GaugeIcon />,
       },
 
       {
         name: 'Runtime Context',
         url: '/runtime-context',
-        icon: Globe,
-      },
-      {
-        name: 'Templates',
-        url: '/templates',
-        icon: PackageIcon,
+        icon: <GlobeIcon />,
       },
     ],
   },
   {
-    sectionKey: 'observability',
-    sectionTitle: 'Observability',
+    key: 'observability',
+    separator: true,
     links: [
       {
         name: 'Observability',
         url: '/observability',
-        icon: EyeIcon,
+        icon: <EyeIcon />,
+      },
+    ],
+  },
+  {
+    key: 'Templates',
+    separator: true,
+    links: [
+      {
+        name: 'Templates',
+        url: '/templates',
+        icon: <PackageIcon />,
+      },
+    ],
+  },
+];
+
+const secondNavigation: NavSection[] = [
+  {
+    key: 'others',
+    title: 'Other links',
+    links: [
+      {
+        name: 'Mastra APIs',
+        url: 'http://localhost:4111/swagger-ui',
+        icon: <EarthIcon />,
+      },
+      {
+        name: 'Documentation',
+        url: 'https://mastra.ai/en/docs',
+        icon: <BookIcon />,
+      },
+      {
+        name: 'Community',
+        url: 'https://github.com/mastra-ai/mastra',
+        icon: <GithubIcon />,
+      },
+      {
+        name: 'Deploy to Mastra Cloud',
+        url: 'https://mastra.ai/cloud',
+        icon: <CloudUploadIcon />,
+        variant: 'featured',
       },
     ],
   },
@@ -209,160 +249,205 @@ declare global {
 }
 
 export function AppSidebar() {
+  const { state } = useMainSidebar();
+
   return (
     <MainSidebar>
-      <MainNavigation>
-        <code>{JSON.stringify(navigation, null, 2)}</code>
-      </MainNavigation>
+      <div className="mt-[.75rem] mb-[1rem]">
+        {state === 'collapsed' ? (
+          <LogoWithoutText className="h-[2.5rem] w-[2.5rem] shrink-0 ml-1" />
+        ) : (
+          <span className="flex items-center gap-0.5 pl-1">
+            <LogoWithoutText className="h-[2.5rem] w-[2.5rem] shrink-0" />
+            <span className="font-serif text-sm">Mastra</span>
+          </span>
+        )}
+      </div>
+
+      <MainSidebar.Nav>
+        {mainNavigation.map(section => {
+          return (
+            <MainSidebar.NavSection key={section.key}>
+              {section?.title ? (
+                <MainSidebar.NavHeader state={state}>{section.title}</MainSidebar.NavHeader>
+              ) : (
+                <>{section?.separator && <MainSidebar.NavSeparator />}</>
+              )}
+              <MainSidebar.NavList>
+                {section.links.map(link => {
+                  return <MainSidebar.NavLink key={link.name} state={state} link={link} />;
+                })}
+              </MainSidebar.NavList>
+            </MainSidebar.NavSection>
+          );
+        })}
+      </MainSidebar.Nav>
+
+      <MainSidebar.Bottom>
+        <MainSidebar.Nav>
+          {secondNavigation.map(section => {
+            return (
+              <MainSidebar.NavSection key={section.key}>
+                <MainSidebar.NavSeparator />
+                <MainSidebar.NavList>
+                  {section.links.map(link => {
+                    return <MainSidebar.NavLink key={link.name} link={link} state={state} />;
+                  })}
+                </MainSidebar.NavList>
+              </MainSidebar.NavSection>
+            );
+          })}
+        </MainSidebar.Nav>
+      </MainSidebar.Bottom>
     </MainSidebar>
   );
 }
 
-export function AppSidebarOld() {
-  const { state, toggleSidebar } = useSidebar();
-  const location = useLocation();
-  const pathname = location.pathname;
+// export function AppSidebarOld() {
+//   const { state, toggleSidebar } = useSidebar();
+//   const location = useLocation();
+//   const pathname = location.pathname;
 
-  const hideCloudCta = window?.MASTRA_HIDE_CLOUD_CTA === 'true';
+//   const hideCloudCta = window?.MASTRA_HIDE_CLOUD_CTA === 'true';
 
-  return (
-    <Sidebar collapsible="icon">
-      <SidebarHeader className="w-full pl-1 pt-3 pb-0">
-        <div className="flex justify-between gap-2 items-center">
-          <span className="flex shrink-0">
-            {state === 'collapsed' ? (
-              <LogoWithoutText className="h-10 w-10 shrink-0 ml-1" />
-            ) : (
-              <span className="flex items-center gap-0.5 pl-1">
-                <LogoWithoutText className="h-10 w-10 shrink-0" />
-                <span className="font-serif text-sm">Mastra</span>
-              </span>
-            )}
-          </span>
+//   return (
+//     <Sidebar collapsible="icon">
+//       <SidebarHeader className="w-full pl-1 pt-3 pb-0">
+//         <div className="flex justify-between gap-2 items-center">
+//           <span className="flex shrink-0">
+//             {state === 'collapsed' ? (
+//               <LogoWithoutText className="h-10 w-10 shrink-0 ml-1" />
+//             ) : (
+//               <span className="flex items-center gap-0.5 pl-1">
+//                 <LogoWithoutText className="h-10 w-10 shrink-0" />
+//                 <span className="font-serif text-sm">Mastra</span>
+//               </span>
+//             )}
+//           </span>
 
-          {state === 'expanded' && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <SidebarMenuButton onClick={() => toggleSidebar()} className="w-8 text-icon3">
-                  <ArrowLeftFromLine />
-                </SidebarMenuButton>
-              </TooltipTrigger>
-              <TooltipContent className="bg-border1 font-sans text-icon6">Collapse sidebar</TooltipContent>
-            </Tooltip>
-          )}
-        </div>
+//           {state === 'expanded' && (
+//             <Tooltip>
+//               <TooltipTrigger asChild>
+//                 <SidebarMenuButton onClick={() => toggleSidebar()} className="w-8 text-icon3">
+//                   <ArrowLeftFromLine />
+//                 </SidebarMenuButton>
+//               </TooltipTrigger>
+//               <TooltipContent className="bg-border1 font-sans text-icon6">Collapse sidebar</TooltipContent>
+//             </Tooltip>
+//           )}
+//         </div>
 
-        {state === 'collapsed' && (
-          <SidebarMenuButton
-            onClick={() => toggleSidebar()}
-            tooltip="Expand sidebar"
-            className="w-8 text-icon3 ml-2 absolute mt-[52px] p-1"
-          >
-            <ArrowLeftFromLine className="rotate-180" />
-          </SidebarMenuButton>
-        )}
-      </SidebarHeader>
+//         {state === 'collapsed' && (
+//           <SidebarMenuButton
+//             onClick={() => toggleSidebar()}
+//             tooltip="Expand sidebar"
+//             className="w-8 text-icon3 ml-2 absolute mt-[52px] p-1"
+//           >
+//             <ArrowLeftFromLine className="rotate-180" />
+//           </SidebarMenuButton>
+//         )}
+//       </SidebarHeader>
 
-      <SidebarContent className={clsx('p-1 transition-transform', state === 'collapsed' && 'translate-y-10')}>
-        <SidebarGroup>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {links.map((item, index) => {
-                const [_, pagePath] = pathname.split('/');
-                const lowercasedPagePath = item.name.toLowerCase();
-                const isActive = item.url === pathname || item.name === pathname || pagePath === lowercasedPagePath;
-                return (
-                  <SidebarMenuItem key={`${item.name}-${index}`}>
-                    <SidebarMenuButton tooltip={item.name} asChild>
-                      <Link
-                        className={`group/icon pr-4 ${isActive ? 'text-primary bg-muted/50' : 'text-[#939393]'}`}
-                        to={item.url}
-                      >
-                        <Icon>
-                          <item.icon />
-                        </Icon>
-                        <span className="text-[0.8rem] font-normal">{item.name}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                );
-              })}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-      </SidebarContent>
+//       <SidebarContent className={clsx('p-1 transition-transform', state === 'collapsed' && 'translate-y-10')}>
+//         <SidebarGroup>
+//           <SidebarGroupContent>
+//             <SidebarMenu>
+//               {links.map((item, index) => {
+//                 const [_, pagePath] = pathname.split('/');
+//                 const lowercasedPagePath = item.name.toLowerCase();
+//                 const isActive = item.url === pathname || item.name === pathname || pagePath === lowercasedPagePath;
+//                 return (
+//                   <SidebarMenuItem key={`${item.name}-${index}`}>
+//                     <SidebarMenuButton tooltip={item.name} asChild>
+//                       <Link
+//                         className={`group/icon pr-4 ${isActive ? 'text-primary bg-muted/50' : 'text-[#939393]'}`}
+//                         to={item.url}
+//                       >
+//                         <Icon>
+//                           <item.icon />
+//                         </Icon>
+//                         <span className="text-[0.8rem] font-normal">{item.name}</span>
+//                       </Link>
+//                     </SidebarMenuButton>
+//                   </SidebarMenuItem>
+//                 );
+//               })}
+//             </SidebarMenu>
+//           </SidebarGroupContent>
+//         </SidebarGroup>
+//       </SidebarContent>
 
-      <SidebarFooter className="px-1">
-        <SidebarGroup>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton tooltip="Mastra APIs" asChild>
-                  <a className={`group/icon text-[#939393]`} href="/swagger-ui" target="_blank" rel="noopener">
-                    <Icon>
-                      <Earth />
-                    </Icon>
-                    <span className="text-[0.8rem] font-normal">Mastra APIs</span>
-                  </a>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
+//       <SidebarFooter className="px-1">
+//         <SidebarGroup>
+//           <SidebarGroupContent>
+//             <SidebarMenu>
+//               <SidebarMenuItem>
+//                 <SidebarMenuButton tooltip="Mastra APIs" asChild>
+//                   <a className={`group/icon text-[#939393]`} href="/swagger-ui" target="_blank" rel="noopener">
+//                     <Icon>
+//                       <Earth />
+//                     </Icon>
+//                     <span className="text-[0.8rem] font-normal">Mastra APIs</span>
+//                   </a>
+//                 </SidebarMenuButton>
+//               </SidebarMenuItem>
 
-              <SidebarMenuItem>
-                <SidebarMenuButton tooltip="Documentation" asChild>
-                  <a
-                    className={`group/icon text-[#939393]`}
-                    href="https://mastra.ai/docs"
-                    target="_blank"
-                    rel="noopener"
-                  >
-                    <Icon>
-                      <Book />
-                    </Icon>
-                    <span className="text-[0.8rem] font-normal">Documentation</span>
-                  </a>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
+//               <SidebarMenuItem>
+//                 <SidebarMenuButton tooltip="Documentation" asChild>
+//                   <a
+//                     className={`group/icon text-[#939393]`}
+//                     href="https://mastra.ai/docs"
+//                     target="_blank"
+//                     rel="noopener"
+//                   >
+//                     <Icon>
+//                       <Book />
+//                     </Icon>
+//                     <span className="text-[0.8rem] font-normal">Documentation</span>
+//                   </a>
+//                 </SidebarMenuButton>
+//               </SidebarMenuItem>
 
-              <SidebarMenuItem>
-                <SidebarMenuButton tooltip="Github" asChild>
-                  <a
-                    className={`group/icon text-[#939393]`}
-                    href="https://github.com/mastra-ai/mastra"
-                    target="_blank"
-                    rel="noopener"
-                  >
-                    <Icon>
-                      <GithubIcon />
-                    </Icon>
-                    <span className="text-[0.8rem] font-normal">Github</span>
-                  </a>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
+//               <SidebarMenuItem>
+//                 <SidebarMenuButton tooltip="Github" asChild>
+//                   <a
+//                     className={`group/icon text-[#939393]`}
+//                     href="https://github.com/mastra-ai/mastra"
+//                     target="_blank"
+//                     rel="noopener"
+//                   >
+//                     <Icon>
+//                       <GithubIcon />
+//                     </Icon>
+//                     <span className="text-[0.8rem] font-normal">Github</span>
+//                   </a>
+//                 </SidebarMenuButton>
+//               </SidebarMenuItem>
 
-              {!hideCloudCta && (
-                <SidebarMenuItem>
-                  <SidebarMenuButton tooltip="Deploy to Mastra Cloud" asChild>
-                    <a
-                      className={`group/icon bg-accent1 text-black hover:bg-accent1/80 hover:text-black active:bg-accent1/90 active:text-black`}
-                      href="https://mastra.ai/cloud"
-                      target="_blank"
-                      rel="noopener"
-                      id="deploy-to-mastra-cloud"
-                    >
-                      <Icon>
-                        <Cloudy />
-                      </Icon>
+//               {!hideCloudCta && (
+//                 <SidebarMenuItem>
+//                   <SidebarMenuButton tooltip="Deploy to Mastra Cloud" asChild>
+//                     <a
+//                       className={`group/icon bg-accent1 text-black hover:bg-accent1/80 hover:text-black active:bg-accent1/90 active:text-black`}
+//                       href="https://mastra.ai/cloud"
+//                       target="_blank"
+//                       rel="noopener"
+//                       id="deploy-to-mastra-cloud"
+//                     >
+//                       <Icon>
+//                         <Cloudy />
+//                       </Icon>
 
-                      <span className="text-[0.8rem] font-normal">Deploy your Playground</span>
-                    </a>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              )}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-      </SidebarFooter>
-      <SidebarRail />
-    </Sidebar>
-  );
-}
+//                       <span className="text-[0.8rem] font-normal">Deploy your Playground</span>
+//                     </a>
+//                   </SidebarMenuButton>
+//                 </SidebarMenuItem>
+//               )}
+//             </SidebarMenu>
+//           </SidebarGroupContent>
+//         </SidebarGroup>
+//       </SidebarFooter>
+//       <SidebarRail />
+//     </Sidebar>
+//   );
+// }
