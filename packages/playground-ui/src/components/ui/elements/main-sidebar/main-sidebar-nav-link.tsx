@@ -16,6 +16,7 @@ export type NavLink = {
 
 type MainSidebarNavLinkProps = {
   link?: NavLink;
+  isActive?: boolean;
   state?: SidebarState;
   children?: React.ReactNode;
   className?: string;
@@ -34,6 +35,7 @@ export function MainSidebarNavLink({ link, state = 'default', children, classNam
         '[&>a:hover]:bg-surface4 [&>a:hover]:text-icon5 [&>a:hover_svg]:text-icon3',
         {
           '[&>a]:justify-start ': isDefaultState,
+          '[&_svg]:text-icon3': !isDefaultState,
           '[&>a]:rounded-md [&>a]:my-[0.5rem] [&>a]:bg-accent1/75 [&>a:hover]:bg-accent1/85 [&>a]:text-black [&>a:hover]:text-black':
             isFeatured,
           '[&_svg]:text-black/75': isFeatured,
