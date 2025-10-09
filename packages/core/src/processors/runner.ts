@@ -1,6 +1,7 @@
 import type { MastraMessageV2, MessageList } from '../agent/message-list';
 import { TripWire } from '../agent/trip-wire';
-import { AISpanType, type AISpan, type TracingContext } from '../ai-tracing';
+import { AISpanType } from '../ai-tracing';
+import type { AISpan, TracingContext } from '../ai-tracing';
 import type { IMastraLogger } from '../logger';
 import type { ChunkType, OutputSchema } from '../stream';
 import type { MastraModelOutput } from '../stream/base/output';
