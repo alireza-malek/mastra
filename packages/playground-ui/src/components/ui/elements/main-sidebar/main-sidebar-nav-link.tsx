@@ -11,6 +11,7 @@ export type NavLink = {
   name: string;
   url: string;
   icon?: React.ReactNode;
+  isActive?: boolean;
   variant?: 'default' | 'featured';
 };
 
@@ -21,7 +22,13 @@ type MainSidebarNavLinkProps = {
   children?: React.ReactNode;
   className?: string;
 };
-export function MainSidebarNavLink({ link, state = 'default', children, className }: MainSidebarNavLinkProps) {
+export function MainSidebarNavLink({
+  link,
+  state = 'default',
+  children,
+  isActive,
+  className,
+}: MainSidebarNavLinkProps) {
   const { Link } = useLinkComponent();
   const isDefaultState = state === 'default';
   const isFeatured = link?.variant === 'featured';
@@ -34,6 +41,8 @@ export function MainSidebarNavLink({ link, state = 'default', children, classNam
         '[&_svg]:w-[1rem] [&_svg]:h-[1rem] [&_svg]:text-icon3/60',
         '[&>a:hover]:bg-surface4 [&>a:hover]:text-icon5 [&>a:hover_svg]:text-icon3',
         {
+          '[&>a]:text-icon5 [&>a]:bg-surface3': isActive,
+          '[&_svg]:text-icon5': isActive,
           '[&>a]:justify-start ': isDefaultState,
           '[&_svg]:text-icon3': !isDefaultState,
           '[&>a]:rounded-md [&>a]:my-[0.5rem] [&>a]:bg-accent1/75 [&>a:hover]:bg-accent1/85 [&>a]:text-black [&>a:hover]:text-black':

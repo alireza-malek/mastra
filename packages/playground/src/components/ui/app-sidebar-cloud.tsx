@@ -3,18 +3,13 @@
 import {
   GaugeIcon,
   EyeIcon,
-  PackageIcon,
-  HomeIcon,
   GlobeIcon,
   BookIcon,
-  EarthIcon,
-  CloudUploadIcon,
   LogsIcon,
   KeyRound,
   SettingsIcon,
   FileJson2Icon,
   MessagesSquareIcon,
-  MoveRightIcon,
   ChevronRightIcon,
   BoxIcon,
 } from 'lucide-react';
@@ -22,7 +17,6 @@ import { useLocation } from 'react-router';
 
 import {
   AgentIcon,
-  GithubIcon,
   McpServerIcon,
   ToolsIcon,
   WorkflowIcon,
