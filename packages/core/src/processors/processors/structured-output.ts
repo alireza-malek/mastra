@@ -51,7 +51,6 @@ export class StructuredOutputProcessor<OUTPUT extends OutputSchema> implements P
       name: 'structured-output-structurer',
       instructions: options.instructions || this.generateInstructions(),
       model: modelToUse,
-      options: { tracingPolicy: { internal: InternalSpans.ALL } },
     });
   }
 
