@@ -1,4 +1,3 @@
-import { openai } from '@ai-sdk/openai-v5';
 import { MockLanguageModelV1, simulateReadableStream } from 'ai/test';
 import { MockLanguageModelV2, convertArrayToReadableStream } from 'ai-v5/test';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -1298,12 +1297,12 @@ describe('AI Tracing Integration Tests', () => {
   // Only test VNext methods for structuredOutput
   describe.each(agentMethods.filter(m => m.name === 'stream'))(
     'should trace agent using structuredOutput format using $name',
-    ({ method }) => {
+    ({ method, model }) => {
       it(`should trace spans correctly`, async () => {
         const testAgent = new Agent({
           name: 'Test Agent',
           instructions: 'Return a simple response',
-          model: openai('gpt-4o-mini'),
+          model,
         });
 
         const outputSchema = z.object({
@@ -1312,7 +1311,7 @@ describe('AI Tracing Integration Tests', () => {
 
         const structuredOutput: StructuredOutputOptions<OutputSchema> = {
           schema: outputSchema,
-          model: openai('gpt-4o-mini'),
+          model,
         };
 
         const mastra = new Mastra({
@@ -1322,8 +1321,7 @@ describe('AI Tracing Integration Tests', () => {
 
         const agent = mastra.getAgent('testAgent');
         const result = await method(agent, 'Return a list of items separated by commas', { structuredOutput });
-        const obj = await result.object;
-        expect(obj).toBeDefined();
+        expect(result.object).toBeDefined();
         expect(result.traceId).toBeDefined();
 
         const agentRunSpans = testExporter.getSpansByType(AISpanType.AGENT_RUN);
@@ -1347,22 +1345,16 @@ describe('AI Tracing Integration Tests', () => {
         expect(llmGenerationSpan?.parentSpanId).toEqual(agentRunSpan?.id);
 
         // Verify LLM generation spans
-        expect(llmGenerationSpans[0]?.name).toBe("llm: 'gpt-4o-mini'");
+        expect(llmGenerationSpans[0]?.name).toBe("llm: 'mock-model-id'");
         expect(llmGenerationSpan?.input.messages).toHaveLength(2);
 
-        expect(typeof llmGenerationSpan?.output.text).toBe('string');
-        expect(typeof agentRunSpan?.output.text).toBe('string');
-
-        console.log('llmGenerationSpan?.output');
-        console.log(llmGenerationSpan?.output);
-
-        console.log('agentRunSpan?.output');
-        console.log(agentRunSpan?.output);
+        expect(llmGenerationSpan?.output.text).toBe('Mock V2 streaming response');
+        expect(agentRunSpan?.output.text).toBe('Mock V2 streaming response');
 
         // Verify structured output
         expect(result.object).toBeDefined();
         expect(result.object).toHaveProperty('items');
-        expect((obj as any).items.length).toBeGreaterThan(0);
+        expect((result.object as any).items).toBe('test structured output');
 
         expect(llmGenerationSpan?.attributes?.usage?.totalTokens).toBeGreaterThan(1);
         testExporter.finalExpectations();
