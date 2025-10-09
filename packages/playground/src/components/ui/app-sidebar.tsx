@@ -253,7 +253,7 @@ export function AppSidebar() {
 
   return (
     <MainSidebar>
-      <div className="mt-[.75rem] mb-[1rem]">
+      <div className="mt-[.75rem] mb-[1rem] -ml-[.2rem]">
         {state === 'collapsed' ? (
           <LogoWithoutText className="h-[2.5rem] w-[2.5rem] shrink-0 ml-1" />
         ) : (

@@ -23,16 +23,20 @@ type MainSidebarNavLinkProps = {
 export function MainSidebarNavLink({ link, state = 'default', children, className }: MainSidebarNavLinkProps) {
   const { Link } = useLinkComponent();
   const isDefaultState = state === 'default';
+  const isFeatured = link?.variant === 'featured';
 
   return (
     <li
       className={cn(
         'flex ',
         '[&>a]:flex [&>a]:items-center [&>a]:min-h-[2rem] [&>a]:gap-[10px] [&>a]:text-[0.8125rem] [&>a]:text-icon3 [&>a]:py-[6px] [&>a]:px-[0.75rem] [&>a]:w-full [&>a]:rounded-lg [&>a]:justify-center',
-        '[&>a:hover]:bg-surface4 [&>a:hover]:text-icon5',
-        '[&_svg]:w-[1rem] [&_svg]:h-[1rem] [&_svg]:text-icon3',
+        '[&_svg]:w-[1rem] [&_svg]:h-[1rem] [&_svg]:text-icon3/60',
+        '[&>a:hover]:bg-surface4 [&>a:hover]:text-icon5 [&>a:hover_svg]:text-icon3',
         {
-          '[&>a]:justify-start': isDefaultState,
+          '[&>a]:justify-start ': isDefaultState,
+          '[&>a]:rounded-md [&>a]:my-[0.5rem] [&>a]:bg-accent1/75 [&>a:hover]:bg-accent1/85 [&>a]:text-black [&>a:hover]:text-black':
+            isFeatured,
+          '[&_svg]:text-black/75': isFeatured,
         },
         className,
       )}

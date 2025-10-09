@@ -20,17 +20,27 @@ export function useMainSidebar() {
   return context;
 }
 
+function stateInitializer() {
+  const storedState = window.localStorage.getItem(SIDEBAR_COOKIE_NAME);
+
+  return storedState === 'collapsed' ? 'collapsed' : 'default';
+}
+
+const setLocalStorage = (value: SidebarState) => {
+  window.localStorage.setItem(SIDEBAR_COOKIE_NAME, value.toString());
+};
+
 export function MainSidebarProvider({ children }: { children: React.ReactNode }) {
-  const [state, setState] = React.useState<'default' | 'collapsed'>('default');
+  const [state, setState] = React.useState<SidebarState>(stateInitializer);
 
   const toggleSidebar = React.useCallback(() => {
-    setState(prevState => (prevState === 'default' ? 'collapsed' : 'default'));
-  }, []);
+    setLocalStorage(state === 'default' ? 'collapsed' : 'default');
+    setState(state === 'default' ? 'collapsed' : 'default');
+  }, [state]);
 
   const contextValue = React.useMemo<MainSidebarContext>(
     () => ({
       state,
-
       toggleSidebar,
     }),
     [state, toggleSidebar],

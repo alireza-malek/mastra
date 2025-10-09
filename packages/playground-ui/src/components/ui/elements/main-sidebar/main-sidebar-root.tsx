@@ -21,9 +21,12 @@ export function MainSidebarRoot({ children, className }: MainSidebarRootProps) {
       <button
         onClick={toggleSidebar}
         className={cn(
-          'inline-flex ml-auto w-auto items-center text-icon3 h-[2rem] px-[0.75rem] rounded-md',
+          'inline-flex  w-auto items-center text-icon3 h-[2rem] px-[0.75rem] rounded-md',
           'hover:bg-surface4',
           '[&_svg]:w-[1rem] [&_svg]:h-[1rem] [&_svg]:text-icon3',
+          {
+            'ml-auto': !isCollapsed,
+          },
         )}
         aria-label="Toggle sidebar"
       >
@@ -35,7 +38,7 @@ export function MainSidebarRoot({ children, className }: MainSidebarRootProps) {
       </button>
       <button
         onClick={toggleSidebar}
-        className={cn('w-[1rem] h-full right-0 top-0 absolute opacity-10', {
+        className={cn('w-[.75rem] h-full right-0 top-0 absolute opacity-10', {
           'cursor-w-resize': !isCollapsed,
           'cursor-e-resize': isCollapsed,
         })}
