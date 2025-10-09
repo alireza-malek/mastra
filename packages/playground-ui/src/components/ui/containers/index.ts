@@ -1,3 +1,3 @@
 export * from './MainContent';
-export * from './buttons';
+export * from './buttons-group';
 export * from './sections';

@@ -8,7 +8,7 @@ import {
   getToNextEntryFn,
   getToPreviousEntryFn,
 } from '@/components/ui/elements';
-import { Buttons, Sections } from '@/components/ui/containers';
+import { ButtonsGroup, Sections } from '@/components/ui/containers';
 import {
   PanelLeftIcon,
   HashIcon,
@@ -197,7 +197,7 @@ export function TraceDialog({
                       </TextAndIcon>
                     </h4>
 
-                    <Buttons className="w-full">
+                    <ButtonsGroup className="w-full">
                       <Button onClick={handleToScoring}>
                         Scoring <CircleGaugeIcon />{' '}
                       </Button>
@@ -206,7 +206,7 @@ export function TraceDialog({
                           Last score: <b>{spanScoresData?.scores?.[0]?.score}</b>
                         </Button>
                       )}
-                    </Buttons>
+                    </ButtonsGroup>
                   </div>
                 </div>
 

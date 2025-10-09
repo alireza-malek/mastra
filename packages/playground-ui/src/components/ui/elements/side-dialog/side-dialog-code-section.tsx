@@ -6,7 +6,7 @@ import { draculaInit } from '@uiw/codemirror-theme-dracula';
 import { tags as t } from '@lezer/highlight';
 import { Button } from '@/components/ui/elements/buttons';
 import { AlignJustifyIcon, AlignLeftIcon } from 'lucide-react';
-import { Buttons } from '@/components/ui/containers';
+import { ButtonsGroup } from '@/components/ui/containers';
 import { Section } from '@/components/ui/elements/section';
 
 const useCodemirrorTheme = () => {
@@ -55,14 +55,14 @@ export function SideDialogCodeSection({ codeStr = '', title, icon, simplified = 
           {icon}
           {title}
         </Section.Heading>
-        <Buttons>
+        <ButtonsGroup>
           <CopyButton content={codeStr || 'No content'} />
           {hasMultilineText && (
             <Button variant="ghost" onClick={() => setShowAsMultilineText(!showAsMultilineText)}>
               {showAsMultilineText ? <AlignLeftIcon /> : <AlignJustifyIcon />}
             </Button>
           )}
-        </Buttons>
+        </ButtonsGroup>
       </Section.Header>
       {codeStr && (
         <div className="bg-black/20 p-[1rem] overflow-hidden rounded-xl border border-white/10 text-icon4 text-[0.875rem] break-all">
