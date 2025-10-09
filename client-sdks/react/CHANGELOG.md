@@ -1,5 +1,18 @@
 # @mastra/react-hooks
 
+## 0.0.6-alpha.0
+
+### Patch Changes
+
+- Fix back the tripwire verification inside the new react system ([#8674](https://github.com/mastra-ai/mastra/pull/8674))
+
+- handle error case in react sdk ([#8676](https://github.com/mastra-ai/mastra/pull/8676))
+
+- fix maxSteps model settings not being passed to generate and stream endpoints ([#8627](https://github.com/mastra-ai/mastra/pull/8627))
+
+- Updated dependencies [[`7b1ef57`](https://github.com/mastra-ai/mastra/commit/7b1ef57fc071c2aa2a2e32905b18cd88719c5a39)]:
+  - @mastra/client-js@0.16.0-alpha.0
+
 ## 0.0.5
 
 ### Patch Changes
