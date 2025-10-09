@@ -16,19 +16,17 @@ export function Notification({ children, className, isVisible, autoDismiss = tru
   const [localIsVisible, setLocalIsVisible] = useState(isVisible);
 
   useEffect(() => {
-    if (isVisible && !localIsVisible) {
-      setLocalIsVisible(true);
-    }
-
     if (autoDismiss && isVisible) {
       const timer = setTimeout(() => {
         setLocalIsVisible(false);
       }, dismissTime);
       return () => clearTimeout(timer);
-    } else {
-      setLocalIsVisible(isVisible);
     }
-  }, [autoDismiss, isVisible]);
+  }, [autoDismiss, isVisible, dismissTime]);
+
+  useEffect(() => {
+    setLocalIsVisible(isVisible);
+  }, [isVisible]);
 
   if (!localIsVisible) return null;
 
