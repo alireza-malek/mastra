@@ -24,15 +24,9 @@ export class ProcessorState<OUTPUT extends OutputSchema = undefined> {
       return;
     }
 
-    // Walk up to find the AGENT_RUN span
+    // Find the AGENT_RUN span by walking up the parent chain
     // The hierarchy may include nested workflows and LLM spans between currentSpan and AGENT_RUN
-    let agentSpan: typeof currentSpan | undefined = currentSpan;
-    while (agentSpan && agentSpan.type !== AISpanType.AGENT_RUN) {
-      agentSpan = agentSpan.parent;
-    }
-
-    // If we didn't find an AGENT_RUN span, fall back to currentSpan.parent or currentSpan
-    const parentSpan = agentSpan || currentSpan.parent || currentSpan;
+    const parentSpan = currentSpan.findParent(AISpanType.AGENT_RUN) || currentSpan.parent || currentSpan;
 
     this.span = parentSpan.createChildSpan({
       type: AISpanType.PROCESSOR_RUN,
@@ -92,24 +86,6 @@ export class ProcessorRunner {
     this.agentName = agentName;
   }
 
-  /**
-   * Find the AGENT_RUN span by walking up the parent chain from currentSpan.
-   * This is needed because currentSpan might be a WORKFLOW_STEP or LLM_GENERATION span.
-   * Returns the found AGENT_RUN span, or falls back to currentSpan.parent or currentSpan.
-   */
-  private findAgentSpan(currentSpan: AISpan<any> | undefined): AISpan<any> | undefined {
-    if (!currentSpan) return undefined;
-
-    // Walk up to find the AGENT_RUN span
-    let agentSpan: typeof currentSpan | undefined = currentSpan;
-    while (agentSpan && agentSpan.type !== AISpanType.AGENT_RUN) {
-      agentSpan = agentSpan.parent;
-    }
-
-    // If we didn't find an AGENT_RUN span, fall back to currentSpan.parent or currentSpan
-    return agentSpan || currentSpan.parent || currentSpan;
-  }
-
   async runOutputProcessors(
     messageList: MessageList,
     tracingContext?: TracingContext,
@@ -141,7 +117,8 @@ export class ProcessorRunner {
         continue;
       }
 
-      const parentSpan = this.findAgentSpan(tracingContext?.currentSpan);
+      const currentSpan = tracingContext?.currentSpan;
+      const parentSpan = currentSpan?.findParent(AISpanType.AGENT_RUN) || currentSpan?.parent || currentSpan;
       const processorSpan = parentSpan?.createChildSpan({
         type: AISpanType.PROCESSOR_RUN,
         name: `output processor: ${processor.name}`,
@@ -370,7 +347,8 @@ export class ProcessorRunner {
         continue;
       }
 
-      const parentSpan = this.findAgentSpan(tracingContext?.currentSpan);
+      const currentSpan = tracingContext?.currentSpan;
+      const parentSpan = currentSpan?.findParent(AISpanType.AGENT_RUN) || currentSpan?.parent || currentSpan;
       const processorSpan = parentSpan?.createChildSpan({
         type: AISpanType.PROCESSOR_RUN,
         name: `input processor: ${processor.name}`,
