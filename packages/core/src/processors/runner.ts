@@ -17,24 +17,18 @@ export class ProcessorState<OUTPUT extends OutputSchema = undefined> {
   public span?: AISpan<AISpanType.PROCESSOR_RUN>;
 
   constructor(options: { processorName: string; tracingContext?: TracingContext; processorIndex?: number }) {
-    // Create the PROCESSOR_RUN span if tracing context is provided
-    // Walk up the span tree to find the AGENT_RUN span to attach the processor to
-    const currentSpan = options.tracingContext?.currentSpan;
-    if (!currentSpan) {
-      return;
-    }
+    const { processorName, tracingContext, processorIndex } = options;
+    const currentSpan = tracingContext?.currentSpan;
 
     // Find the AGENT_RUN span by walking up the parent chain
-    // The hierarchy may include nested workflows and LLM spans between currentSpan and AGENT_RUN
-    const parentSpan = currentSpan.findParent(AISpanType.AGENT_RUN) || currentSpan.parent || currentSpan;
-
-    this.span = parentSpan.createChildSpan({
+    const parentSpan = currentSpan?.findParent(AISpanType.AGENT_RUN) || currentSpan?.parent || currentSpan;
+    this.span = parentSpan?.createChildSpan({
       type: AISpanType.PROCESSOR_RUN,
-      name: `output processor: ${options.processorName}`,
+      name: `output processor: ${processorName}`,
       attributes: {
-        processorName: options.processorName,
+        processorName: processorName,
         processorType: 'output',
-        processorIndex: options.processorIndex ?? 0,
+        processorIndex: processorIndex ?? 0,
       },
       input: {
         streamParts: [],
@@ -213,7 +207,6 @@ export class ProcessorRunner {
               tracingContext: { currentSpan: state.span },
             });
 
-            // Update output DIRECTLY (no update() call, no event)
             if (state.span && !state.span.isEvent) {
               state.span.output = result;
             }
